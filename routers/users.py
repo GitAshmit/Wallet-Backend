@@ -1,16 +1,16 @@
 from fastapi import HTTPException, status, Depends, APIRouter
 import schemas, database, model, utils, oauth2
 from sqlalchemy.orm import Session
-
+from fastapi.security import OAuth2PasswordRequestForm
 
 router = APIRouter(tags=['User'])
 
 @router.post("/login", response_model=schemas.Token)
-def login_user(user : schemas.UserLogin, db:Session = Depends(database.get_db)):
-    db_user = db.query(model.Users).filter(model.Users.Contact == user.Contact).first()
+def login_user(user: OAuth2PasswordRequestForm = Depends(), db:Session = Depends(database.get_db)):
+    db_user = db.query(model.Users).filter(model.Users.Contact == user.username).first()
     if not db_user:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Invalid Credentials")
-    if not utils.verify(user.Pin, db_user.Pin):
+    if not utils.verify(user.password, db_user.Pin):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Invalid Credentials")
     access_token = oauth2.create_token(data = {"user_id" : db_user.UID})
     return {"access_token" : access_token, "token_type" : "bearer"}

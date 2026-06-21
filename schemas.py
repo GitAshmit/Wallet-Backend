@@ -22,10 +22,6 @@ class UserOut(BaseModel):
     wallet : WalletOut
     model_config = ConfigDict(from_attributes=True)
 
-class UserLogin(BaseModel):
-    Contact : Annotated[str, StringConstraints(pattern=r"^[6-9]\d{9}$")]
-    Pin : Annotated[str, StringConstraints(pattern=r"\d{4}$")]
-
 class UserUpdate(BaseModel):
     Name : str
     Age : int = Field(ge=14)
