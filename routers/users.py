@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 router = APIRouter(tags=['User'])
 
-@router.get("/login", response_model=schemas.Token)
+@router.post("/login", response_model=schemas.Token)
 def login_user(user : schemas.UserLogin, db:Session = Depends(database.get_db)):
     db_user = db.query(model.Users).filter(model.Users.Contact == user.Contact).first()
     if not db_user:
